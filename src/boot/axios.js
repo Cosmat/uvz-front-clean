@@ -38,6 +38,17 @@ const apiProxy = new Proxy({}, {
 export default boot(({ app }) => {
   app.config.globalProperties.$axios = axios
   app.config.globalProperties.$api = apiProxy
+
+  // Anonymous visit beacon: once per browser session, counts unique session loads.
+  try {
+    if (typeof window !== 'undefined' && !sessionStorage.getItem('visit_counted')) {
+      sessionStorage.setItem('visit_counted', '1')
+      const base = getBaseUrl()
+      if (base && !base.includes('localhost')) {
+        fetch(base + '/api/stats/visit', { method: 'POST', keepalive: true }).catch(() => {})
+      }
+    }
+  } catch (e) { /* private mode etc. — ignore */ }
 })
 
 export { axios, apiProxy as api }
