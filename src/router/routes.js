@@ -73,6 +73,15 @@ const routes = [
     },
   },
 
+  {
+    path: "/kak-ustroitsya",
+    component: () => import("layouts/MainLayout.vue"),
+    children: [{ path: "", component: () => import("pages/KakUstroitsya.vue") }],
+    meta: {
+      auth: false,
+    },
+  },
+
   // Always leave this as last one,
   // but you can also remove it
   {

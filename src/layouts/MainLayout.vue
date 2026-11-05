@@ -135,6 +135,12 @@
           <a class="footer-link" href="https://hh.ru/employer/5855406" target="_blank" rel="noopener"><i class="fas fa-briefcase"></i> HeadHunter</a>
           <a class="footer-link" href="https://vk.com/rabotauvz" target="_blank" rel="noopener"><i class="fas fa-comments"></i> Вакансии УВЗ ВКонтакте</a>
         </div>
+        <div class="footer-col">
+          <div class="footer-title">Полезное</div>
+          <router-link class="footer-link" to="/kak-ustroitsya"><i class="fas fa-door-open"></i> Как устроиться на УВЗ</router-link>
+          <router-link class="footer-link" to="/deshife"><i class="fas fa-font"></i> Дешифратор кодов</router-link>
+          <router-link class="footer-link" to="/create"><i class="fas fa-plus-circle"></i> Разместить вакансию</router-link>
+        </div>
       </div>
       <div class="footer-bottom">Сайт — частная инициатива работника завода. Официальная информация об открытых вакансиях — у отдела кадров по телефону выше.</div>
     </footer>
