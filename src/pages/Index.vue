@@ -111,13 +111,13 @@
     </div>
 
     <!-- Vacancies grid -->
-    <div v-else-if="zayavki && zayavki.length > 0" class="card-grid">
-      <VacancyCard
-        v-for="item in zayavki"
-        :key="item._id || item.id"
-        :item="item"
-      />
-    </div>
+        <div v-else-if="zayavki && zayavki.length > 0" class="card-grid">
+              <VacancyCard
+                v-for="item in sortedZayavki"
+                :key="item._id || item.id"
+                :item="item"
+              />
+            </div>
 
     <!-- Empty state -->
     <div v-else class="empty-state">
@@ -171,6 +171,20 @@ export default {
     const searchQuery = ref('')
 
     const activeCount = computed(() => (activeZayavki.value || []).length)
+
+    // Сортировка по дате объявления (dd.mm.yyyy → число), новые сверху.
+    // Базовая сортировка API — по createdAt (порядок импорта), из-за массовых
+    // заливок свежие посты ВК оказывались внизу, а сентябрьские — наверху.
+    const sortedZayavki = computed(() => {
+      const arr = [...(zayavki.value || [])]
+      const key = (i) => {
+        const d = String(i.date || '').match(/^(\d{2})\.(\d{2})\.(\d{4})$/)
+        const n = d ? Number(d[3]) * 10000 + Number(d[2]) * 100 + Number(d[1]) : 0
+        return n
+      }
+      arr.sort((a, b) => key(b) - key(a))
+      return arr
+    })
 
     const hasActiveFilters = computed(() => {
       const f = filters.value || {}
@@ -245,7 +259,8 @@ export default {
       uniqueTzehs,
       uniqueProfessias,
       activeCount,
-      hasActiveFilters,
+            sortedZayavki,
+            hasActiveFilters,
       scheduleOptions,
       experienceOptions,
       debouncedSearch,
