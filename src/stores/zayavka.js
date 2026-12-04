@@ -34,13 +34,17 @@ export const useZayavkaStore = defineStore('zayavka', () => {
     error.value = null
     Object.assign(filters.value, newFilters)
 
-    // Instant display: show cached data from previous session while refreshing
+    // Instant display: show cached data from previous session while refreshing.
+    // TTL 15 min: older cache is NOT served — Render cold start can take ~50 s,
+    // and a stale cache would keep showing outdated vacancies on phones.
     const cacheKey = 'uvz_zayavki_cache'
+    const CACHE_TTL_MS = 15 * 60 * 1000
     const isInitialLoad = zayavki.value.length === 0 && !newFilters.page && !newFilters.professia
     if (isInitialLoad) {
       try {
         const cached = JSON.parse(localStorage.getItem(cacheKey) || 'null')
-        if (cached && cached.data?.length > 0) {
+        const fresh = cached && cached.ts && Date.now() - cached.ts < CACHE_TTL_MS
+        if (cached && fresh && cached.data?.length > 0) {
           zayavki.value = cached.data
           pagination.value = cached.pagination || pagination.value
           loading.value = false // don't block UI with skeleton, refresh silently
