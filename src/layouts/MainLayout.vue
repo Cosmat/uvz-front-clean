@@ -40,15 +40,6 @@
           {{ userName }}
         </q-btn>
         <q-btn
-          v-if="!isAuthenticated"
-          unelevated
-          no-caps
-          rounded
-          label="Вход"
-          to="/login"
-          class="auth-btn auth-btn-outline"
-        />
-        <q-btn
           v-if="isAuthenticated"
           flat
           no-caps
@@ -56,15 +47,6 @@
           label="Выход"
           @click="logout"
           class="auth-btn auth-btn-ghost"
-        />
-        <q-btn
-          v-if="!isAuthenticated"
-          unelevated
-          no-caps
-          rounded
-          label="Регистрация"
-          to="/registr"
-          class="auth-btn auth-btn-solid"
         />
       </q-toolbar>
     </q-header>
@@ -100,14 +82,7 @@
           <q-item-section avatar><i class="fas fa-sign-out-alt"></i></q-item-section>
           <q-item-section>Выйти</q-item-section>
         </q-item>
-        <q-item v-if="!isAuthenticated" clickable v-ripple to="/login" @click="drawer = false">
-          <q-item-section avatar><i class="fas fa-sign-in-alt"></i></q-item-section>
-          <q-item-section>Вход</q-item-section>
-        </q-item>
-        <q-item v-if="!isAuthenticated" clickable v-ripple to="/registr" @click="drawer = false">
-          <q-item-section avatar><i class="fas fa-user-plus"></i></q-item-section>
-          <q-item-section>Регистрация</q-item-section>
-        </q-item>
+
       </q-list>
     </q-drawer>
 
@@ -142,7 +117,7 @@
           <router-link class="footer-link" to="/create"><i class="fas fa-plus-circle"></i> Разместить вакансию</router-link>
         </div>
       </div>
-      <div class="footer-bottom">Сайт — частная инициатива работника завода. Официальная информация об открытых вакансиях — у отдела кадров по телефону выше.</div>
+      <div class="footer-bottom">Сайт — частная инициатива работника Уралвагонзавода. Официальная информация о вакансиях — у отдела кадров (8 (3435) 380-300, hr@npk.uvz.ru). Сайт не запрашивает и не собирает личные данные посетителей.</div>
     </footer>
   </q-layout>
 </template>
