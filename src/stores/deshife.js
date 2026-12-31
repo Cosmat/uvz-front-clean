@@ -40,6 +40,34 @@ export const useDeshifeStore = defineStore('deshife', () => {
         }
       } catch (e) { /* ignore */ }
     }
+    // Статичный /deshife.json с GitHub Pages — мгновенно, без ожидания Render
+    if (!deshife.value.length) {
+      try {
+        const res = await fetch('/deshife.json', { cache: 'no-cache' })
+        if (res.ok) {
+          const data = await res.json()
+          if (Array.isArray(data) && data.length > 0) {
+            deshife.value = data
+            pagination.value = { page: 1, limit: data.length, total: data.length, pages: 1 }
+            try {
+              localStorage.setItem('uvz_deshife_cache', JSON.stringify({ data, pagination: pagination.value, ts: Date.now() }))
+            } catch (e) { /* ignore */ }
+            loading.value = false
+            // фон: тихо обновить с API, если он доступен
+            apiService.getDeshife({ limit: 1000 }).then(r => {
+              const fresh = r?.data || []
+              if (fresh.length) {
+                deshife.value = fresh
+                try {
+                  localStorage.setItem('uvz_deshife_cache', JSON.stringify({ data: fresh, pagination: r?.pagination || pagination.value, ts: Date.now() }))
+                } catch (e) { /* ignore */ }
+              }
+            }).catch(() => {})
+            return
+          }
+        }
+      } catch (e) { /* ignore */ }
+    }
     try {
       const response = await apiService.getDeshife(params)
       const data = response?.data || []

@@ -30,6 +30,34 @@ export const usePhoneStore = defineStore('phone', () => {
         }
       } catch (e) { /* ignore */ }
     }
+    // Статичный /phones.json с GitHub Pages — мгновенно, без ожидания Render
+    if (!phones.value.length) {
+      try {
+        const res = await fetch('/phones.json', { cache: 'no-cache' })
+        if (res.ok) {
+          const data = await res.json()
+          if (Array.isArray(data) && data.length > 0) {
+            phones.value = data
+            pagination.value = { page: 1, limit: data.length, total: data.length, pages: 1 }
+            try {
+              localStorage.setItem('uvz_phones_cache', JSON.stringify({ data, pagination: pagination.value, ts: Date.now() }))
+            } catch (e) { /* ignore */ }
+            loading.value = false
+            // фон: тихо обновить с API, если он доступен
+            apiService.getPhones({ limit: 1000 }).then(r => {
+              const fresh = r?.data || []
+              if (fresh.length) {
+                phones.value = fresh
+                try {
+                  localStorage.setItem('uvz_phones_cache', JSON.stringify({ data: fresh, pagination: r?.pagination || pagination.value, ts: Date.now() }))
+                } catch (e) { /* ignore */ }
+              }
+            }).catch(() => {})
+            return
+          }
+        }
+      } catch (e) { /* ignore */ }
+    }
     try {
       const response = await apiService.getPhones(params)
       const data = response?.data || []
